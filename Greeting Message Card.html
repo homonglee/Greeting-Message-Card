@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>축하한마당 · 따뜻한 축하 메시지 게시판</title>
+  <meta name="description" content="따뜻하고 즐거운 분위기의 축하 메시지 게시판" />
+  <style>
+    /*
+      디자인 정책 (일관성 유지를 위한 토큰)
+      - 버튼 높이: md 44px, sm 36px
+      - 라운드: 14px
+      - 컬러 시스템: HSL 기반 중립 + 포인트
+      - 그림은 보조, 텍스트가 주인공 (아이콘 크기 고정, 대비 낮춤)
+    */
+
+    :root {
+      --bg: hsl(220 20% 98%);
+      --bg-elev: hsl(0 0% 100%);
+      --text: hsl(222 47% 11%);
+      --muted: hsl(220 10% 40%);
+      --border: hsl(220 15% 90%);
+      --primary: hsl(257 90% 60%);
+      --primary-ink: white;
+      --accent: hsl(24 95% 53%);
+      --success: hsl(142 70% 45%);
+      --ring: hsl(257 90% 60% / .35);
+
+      --radius: 14px;
+      --shadow: 0 10px 30px hsl(220 40% 2% / .08);
+      --space: 12px;
+      --card-pad: 18px;
+
+      --btn-h-md: 44px;
+      --btn-h-sm: 36px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+                   "Noto Sans", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 1200px at 10% -10%, hsl(257 100% 94%) 0%, transparent 35%),
+                  radial-gradient(1000px 1000px at 110% 10%, hsl(24 100% 92%) 0%, transparent 30%),
+                  var(--bg);
+      letter-spacing: 0.1px;
+    }
+
+    /* 헤더 */
+    .shell { max-width: 1100px; margin-inline: auto; padding-inline: 18px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: saturate(1.2) blur(10px);
+      background: color-mix(in hsl, var(--bg), white 40%);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .brand-badge { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--bg-elev); box-shadow: var(--shadow); }
+    .brand svg { width: 22px; height: 22px; }
+
+    .actions { display: flex; align-items: center; gap: 10px; }
+
+    /* 버튼 정책 */
+    .btn { appearance: none; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+           height: var(--btn-h-md); padding: 0 16px; border-radius: var(--radius); font-weight: 600; font-size: 14px; cursor: pointer;
+           display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 1px 0 hsl(0 0% 100% / .7) inset;
+           transition: transform .05s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease; }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+    .btn-primary { background: linear-gradient(180deg, color-mix(in hsl, var(--primary), white 10%), var(--primary));
+                   color: var(--primary-ink); border-color: color-mix(in hsl, var(--primary), black 10%); }
+    .btn-ghost { background: transparent; border-color: var(--border); }
+    .btn-icon { padding: 0 12px; }
+    .btn-sm { height: var(--btn-h-sm); font-size: 13px; }
+
+    /* 히어로 섹션 */
+    .hero { padding: 22px 0 8px; display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .title { font-weight: 900; font-size: clamp(22px, 2.8vw, 28px); letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; }
+    .subtitle { color: var(--muted); font-size: 14px; }
+
+    /* 카드 그리드 */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; padding: 18px 0 40px; }
+
+    .card { position: relative; background: var(--bg-elev); border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+            box-shadow: var(--shadow); overflow: hidden; }
+    .card-inner { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: var(--card-pad); }
+
+    /* 보조 그림: 텍스트가 주인공이 되도록 작게, 대비 낮게 */
+    .figure { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center;
+              background: hsl(220 15% 96%); border: 1px solid var(--border); }
+    .figure svg { width: 28px; height: 28px; opacity: .75; }
+
+    .card h3 { margin: 2px 0 4px; font-size: 16px; letter-spacing: -0.2px; }
+    .card p { margin: 0; color: hsl(222 12% 26%); line-height: 1.5; font-size: 14px; }
+    .meta { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+
+    /* 모달 (쓰기) */
+    dialog::backdrop { background: hsl(220 40% 2% / .35); backdrop-filter: blur(6px); }
+    dialog { border: none; border-radius: calc(var(--radius) + 4px); padding: 0; overflow: hidden; box-shadow: 0 30px 80px hsl(220 40% 2% / .35); }
+    .sheet { background: var(--bg-elev); border: 1px solid var(--border); min-width: min(92vw, 560px); }
+    .sheet header { position: sticky; top: 0; background: var(--bg-elev); border-bottom: 1px solid var(--border); padding: 14px 16px; }
+    .sheet h2 { margin: 0; font-size: 18px; }
+    .sheet .body { padding: 16px; display: grid; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field label { font-weight: 600; font-size: 13px; color: var(--muted); }
+    .input, textarea { width: 100%; border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px); padding: 10px 12px; font-size: 14px; background: hsl(0 0% 100%); }
+    textarea { min-height: 120px; resize: vertical; }
+
+    .icons { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 10px; }
+    .icon-radio { display: grid; place-items: center; gap: 8px; border: 1px dashed var(--border); border-radius: 12px; padding: 10px; cursor: pointer; }
+    .icon-radio input { display: none; }
+    .icon-radio svg { width: 28px; height: 28px; opacity: .85; }
+    .icon-radio span { font-size: 12px; color: var(--muted); }
+    .icon-radio[data-checked="true"] { border-style: solid; border-color: var(--primary); box-shadow: 0 0 0 4px var(--ring); }
+
+    .sheet footer { display: flex; gap: 8px; justify-content: end; padding: 14px 16px; border-top: 1px solid var(--border); background: color-mix(in hsl, var(--bg-elev), white 40%); }
+
+    /* 토스트 */
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(16px); opacity: 0;
+             background: var(--text); color: white; padding: 10px 14px; border-radius: 999px; font-size: 13px;
+             transition: .25s ease; box-shadow: var(--shadow); z-index: 50; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* 푸터 */
+    footer.site { color: var(--muted); font-size: 12px; padding: 28px 0 36px; text-align: center; }
+
+    @media (max-width: 520px) {
+      .card-inner { grid-template-columns: 48px 1fr; }
+      .figure { width: 44px; height: 44px; border-radius: 12px; }
+      .figure svg { width: 24px; height: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 아이콘 스프라이트 (보조 그림) -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <symbol id="i-confetti" viewBox="0 0 24 24">
+        <path d="M3 21l6-2 9-9-4-4-9 9-2 6z" fill="currentColor"/>
+        <path d="M14 3l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M6 16l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-cake" viewBox="0 0 24 24">
+        <path d="M12 2c1 1 1 2 0 3s-3 0-3-1 2-3 3-2z" fill="currentColor"/>
+        <path d="M4 10h16v10H4z" fill="currentColor" opacity=".12"/>
+        <path d="M4 10h16v4H4zM4 14c3 0 3-2 6-2s3 2 6 2 3-2 4-2v8H4z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-balloons" viewBox="0 0 24 24">
+        <path d="M7 11c2 0 3-2 3-4S9 3 7 3 4 5 4 7s1 4 3 4z" fill="currentColor"/>
+        <path d="M15 12c2 0 3-2 3-4s-1-4-3-4-3 2-3 4 1 4 3 4z" fill="currentColor" opacity=".7"/>
+        <path d="M7 11v10M15 12v9" stroke="currentColor" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="i-rocket" viewBox="0 0 24 24">
+        <path d="M12 2c4 1 7 6 7 10l-5 5c-4 0-9-3-10-7l5-5c2-1 3-2 3-3z" fill="currentColor"/>
+        <circle cx="13.5" cy="7.5" r="1.5" fill="white"/>
+        <path d="M7 17l-3 5 5-3" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 21s-7-4.5-9-8.5S5 2 9 5c1.5 1.2 3 3 3 3s1.5-1.8 3-3c4-3 7 1 6 7.5S12 21 12 21z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24">
+        <path d="M6 3h12v3h3v2a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6V6h3z" fill="currentColor"/>
+        <path d="M9 14h6v3H9zM8 20h8v1H8z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24">
+        <path d="M2 10l10-5 10 5-10 5z" fill="currentColor"/>
+        <path d="M6 12v4c2 1 4 2 6 2s4-1 6-2v-4" stroke="currentColor" stroke-width="1.5" fill="none"/>
+      </symbol>
+      <symbol id="i-baby" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" fill="currentColor"/>
+        <path d="M4 20a8 8 0 0 1 16 0H4z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-house" viewBox="0 0 24 24">
+        <path d="M3 11l9-7 9 7v9H3z" fill="currentColor"/>
+        <path d="M9 20v-6h6v6" stroke="white" stroke-width="2"/>
+      </symbol>
+      <symbol id="i-light" viewBox="0 0 24 24">
+        <path d="M12 3a7 7 0 0 1 7 7c0 3-2 5-3 6l-1 3H11l-1-3c-1-1-3-3-3-6a7 7 0 0 1 7-7z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-medal" viewBox="0 0 24 24">
+        <path d="M7 2h10l-3 6H10z" fill="currentColor"/>
+        <circle cx="12" cy="16" r="4" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="shell nav">
+      <div class="brand" aria-label="축하한마당 홈">
+        <span class="brand-badge" aria-hidden="true"><svg><use href="#i-confetti"/></svg></span>
+        <span>축하한마당</span>
+      </div>
+      <div class="actions">
+        <button id="loginBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4 0-8 2-8 6h16c0-4-4-6-8-6z" fill="currentColor"/></svg>
+          가상 로그인
+        </button>
+        <button id="writeBtn" class="btn btn-primary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>
+          쓰기
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell hero">
+    <div>
+      <div class="title">오늘의 축하 한마디 <span aria-hidden="true">🎉</span></div>
+      <div class="subtitle">따뜻한 말 한마디가 하루를 바꾼다</div>
+    </div>
+    <div class="subtitle" id="welcomeText">방문을 환영한다</div>
+  </div>
+
+  <main class="shell">
+    <section id="board" class="grid" aria-live="polite" aria-busy="false"></section>
+  </main>
+
+  <footer class="shell site">만든 이: 축하한마당 · 한 페이지 앱 — 텍스트가 주인공인 카드형 UI 설계</footer>
+
+  <!-- 쓰기 모달 -->
+  <dialog id="compose">
+    <form method="dialog" class="sheet" id="composeForm">
+      <header>
+        <h2>새 메시지 쓰기</h2>
+      </header>
+      <div class="body">
+        <div class="field">
+          <label for="author">이름 (선택)</label>
+          <input id="author" class="input" name="author" placeholder="예: 호몽" />
+        </div>
+        <div class="field">
+          <label for="message">메시지</label>
+          <textarea id="message" name="message" placeholder="축하의 마음을 전하라" required maxlength="300"></textarea>
+        </div>
+        <div class="field">
+          <label>보조 그림 선택 (선택)</label>
+          <div class="icons" id="iconPicker" role="listbox" aria-label="보조 그림 선택"></div>
+        </div>
+      </div>
+      <footer>
+        <button class="btn btn-ghost" value="cancel" type="button" id="cancelCompose">취소</button>
+        <button class="btn btn-primary" value="confirm" type="submit">게시</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    // 유틸: 날짜 포맷
+    function fmtDate(d) {
+      const dt = (d instanceof Date) ? d : new Date(d);
+      const yyyy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yyyy}.${mm}.${dd}`;
+    }
+
+    // 토스트
+    const toastEl = document.getElementById('toast');
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    // 가상 로그인 상태
+    const welcomeText = document.getElementById('welcomeText');
+    const loginBtn = document.getElementById('loginBtn');
+    let currentUser = null; // { name: '호몽' }
+
+    function updateWelcome() {
+      welcomeText.textContent = currentUser ? `환영한다, ${currentUser.name}` : '방문을 환영한다';
+      loginBtn.setAttribute('aria-pressed', currentUser ? 'true' : 'false');
+      loginBtn.innerHTML = (currentUser)
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4 0-8 2-8 6h16c0-4-4-6-8-6z" fill="currentColor"/></svg> 로그아웃`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4 0-8 2-8 6h16c0-4-4-6-8-6z" fill="currentColor"/></svg> 가상 로그인`;
+    }
+
+    loginBtn.addEventListener('click', () => {
+      currentUser = currentUser ? null : { name: '게스트' };
+      updateWelcome();
+      toast(currentUser ? '로그인됨 (가상)' : '로그아웃됨');
+    });
+
+    // 아이콘 선택 데이터
+    const ICONS = [
+      { id: 'i-confetti', label: '컨페티' },
+      { id: 'i-balloons', label: '풍선' },
+      { id: 'i-cake', label: '케이크' },
+      { id: 'i-rocket', label: '로켓' },
+      { id: 'i-heart', label: '하트' },
+      { id: 'i-trophy', label: '트로피' },
+      { id: 'i-cap', label: '모자' },
+      { id: 'i-baby', label: '새 생명' },
+      { id: 'i-house', label: '새 집' },
+      { id: 'i-light', label: '아이디어' },
+      { id: 'i-medal', label: '메달' },
+    ];
+
+    function renderIconPicker() {
+      const box = document.getElementById('iconPicker');
+      box.innerHTML = '';
+      ICONS.forEach((icon, idx) => {
+        const id = `icon-${idx}`;
+        const label = document.createElement('label');
+        label.className = 'icon-radio';
+        label.setAttribute('role', 'option');
+        label.innerHTML = `
+          <input type="radio" name="icon" value="${icon.id}" aria-label="${icon.label}">
+          <svg aria-hidden="true"><use href="#${icon.id}"/></svg>
+          <span>${icon.label}</span>
+        `;
+        label.addEventListener('click', (e) => {
+          // 토글 스타일 업데이트
+          [...box.querySelectorAll('.icon-radio')].forEach(el => el.dataset.checked = 'false');
+          label.dataset.checked = 'true';
+        });
+        box.appendChild(label);
+      });
+    }
+
+    // 시드 데이터 (10개)
+    const SEED = [
+      { title: '프로젝트 알파 런칭을 축하한다', msg: '밤낮없이 달려온 팀의 열정이 오늘의 빛을 만들었다. 새로운 여정에 순풍만 불기를 빈다.', by: '팀 A', icon: 'i-rocket', date: '2025-08-20' },
+      { title: '생일 축하한다', msg: '네가 있어 우리 팀이 더 따뜻하다. 소중한 하루, 하고 싶은 일 마음껏 즐기길 바란다.', by: '동료 일동', icon: 'i-cake', date: '2025-08-19' },
+      { title: '승진을 진심으로 축하한다', msg: '꾸준함과 배려가 만든 결과이다. 앞으로도 함께 성장하자.', by: '리더 보라', icon: 'i-medal', date: '2025-08-18' },
+      { title: '신규 계약 체결을 축하한다', msg: '작은 신뢰가 큰 도약이 된다. 서로의 내일을 더 단단히 만들자.', by: 'Biz 팀', icon: 'i-handshake', date: '2025-08-17' },
+      { title: '첫 책 출간을 축하한다', msg: '생각이 문장이 되고, 문장이 길이 된다. 많은 독자에게 오래 사랑받길 바란다.', by: '에디터 민', icon: 'i-light', date: '2025-08-16' },
+      { title: '프로그램 수상 축하한다', msg: '실력이 운을 불렀다. 다음 무대에서도 마음껏 빛나길!', by: '팬들', icon: 'i-trophy', date: '2025-08-15' },
+      { title: '입학을 축하한다', msg: '배움의 설렘이 오랫동안 함께하길. 길에서 만나는 모든 질문을 사랑하라.', by: '삼촌', icon: 'i-cap', date: '2025-08-14' },
+      { title: '창업을 축하한다', msg: '작은 시작이 큰 파도가 된다. 바람을 읽는 감각을 믿어라.', by: '동창 모임', icon: 'i-confetti', date: '2025-08-13' },
+      { title: '새집 입주를 축하한다', msg: '문을 열면 웃음이 먼저 들어오길. 매일이 포근한 안식이 되길 빈다.', by: '이웃들', icon: 'i-house', date: '2025-08-12' },
+      { title: '새 생명의 탄생을 축하한다', msg: '세상에 온 걸 환영한다. 작은 손이 안겨줄 큰 기쁨이 가득하길!', by: '가족 일동', icon: 'i-baby', date: '2025-08-11' },
+    ];
+
+    // 누락된 아이콘 보정 (i-handshake는 스프라이트에 없음 → 유사 아이콘으로 대체)
+    SEED.forEach(s => { if (s.icon === 'i-handshake') s.icon = 'i-heart'; });
+
+    const LS_KEY = 'congrats.board.v1';
+
+    function loadData() {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return SEED;
+      try { return JSON.parse(raw); } catch { return SEED; }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+    }
+
+    const board = document.getElementById('board');
+
+    function renderCard(item) {
+      const art = document.createElement('article');
+      art.className = 'card';
+      art.innerHTML = `
+        <div class="card-inner">
+          <div class="figure" aria-hidden="true"><svg><use href="#${item.icon || 'i-confetti'}"/></svg></div>
+          <div>
+            <h3>${item.title || '축하합니다'}</h3>
+            <p>${(item.msg || '').replace(/\n/g, '<br>')}</p>
+            <div class="meta">
+              <span>— ${item.by || '익명'}</span>
+              <span>·</span>
+              <time datetime="${item.date}">${fmtDate(item.date || new Date())}</time>
+            </div>
+          </div>
+        </div>
+      `;
+      return art;
+    }
+
+    function renderBoard(data) {
+      board.setAttribute('aria-busy', 'true');
+      board.innerHTML = '';
+      data.forEach(item => board.appendChild(renderCard(item)));
+      board.setAttribute('aria-busy', 'false');
+    }
+
+    // 초기화
+    renderIconPicker();
+    const data = loadData();
+    renderBoard(data);
+    updateWelcome();
+
+    // 쓰기
+    const writeBtn = document.getElementById('writeBtn');
+    const compose = document.getElementById('compose');
+    const composeForm = document.getElementById('composeForm');
+    const cancelCompose = document.getElementById('cancelCompose');
+
+    writeBtn.addEventListener('click', () => {
+      compose.showModal();
+      compose.querySelector('#author').value = currentUser?.name || '';
+      compose.querySelector('#message').focus();
+    });
+    cancelCompose.addEventListener('click', () => compose.close());
+
+    composeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(composeForm);
+      const entry = {
+        title: '진심 어린 축하를 전한다',
+        msg: (fd.get('message') || '').toString().trim(),
+        by: (fd.get('author') || '').toString().trim() || (currentUser?.name || '익명'),
+        icon: (fd.get('icon') || '').toString() || 'i-confetti',
+        date: new Date().toISOString(),
+      };
+      if (!entry.msg) { toast('메시지를 입력하라'); return; }
+      const now = loadData();
+      now.unshift(entry); // 최신 우선
+      saveData(now);
+      renderBoard(now);
+      compose.close();
+      composeForm.reset();
+      toast('게시되었다');
+    });
+  </script>
+</body>
+</html>
